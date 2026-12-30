@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>امتحنّي | منصة امتحانات الثانوية العامة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('emtahenny_theme') || 'dark';
+          var lang = localStorage.getItem('emtahenny_lang') || 'ar';
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.classList.toggle('light', theme === 'light');
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      #site-preloader {
+        position: fixed;
+        z-index: 9999;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #f3f5fb;
+        color: #171b2e;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 360ms ease, visibility 360ms ease;
+      }
+      html.dark #site-preloader {
+        background: radial-gradient(ellipse at 50% 38%, #182144 0%, #0d1328 42%, #09090b 100%);
+        color: #f8faff;
+      }
+      #site-preloader.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+      .preloader-content { display: flex; align-items: center; flex-direction: column; gap: 18px; padding: 24px; text-align: center; }
+      .preloader-logo {
+        display: grid; place-items: center; width: 74px; height: 74px; border-radius: 23px;
+        color: white; background: linear-gradient(145deg,#7773ff 0%,#4f46e5 54%,#0891b2 100%);
+        box-shadow: 0 16px 42px rgba(79,70,229,.3), inset 0 1px 0 rgba(255,255,255,.38);
+        animation: preloader-logo-in 700ms cubic-bezier(.2,.8,.2,1) both, preloader-logo-breathe 2.2s ease-in-out 700ms infinite;
+      }
+      .preloader-logo svg { width: 37px; height: 37px; }
+      .preloader-name { margin: 0; font: 800 25px/1.2 "Cairo", system-ui, sans-serif; letter-spacing: -.03em; }
+      .preloader-message { margin: -8px 0 0; font: 500 14px/1.6 "Cairo", system-ui, sans-serif; color: #707b94; }
+      html.dark .preloader-message { color: #aab4ce; }
+      .preloader-spinner { width: 25px; height: 25px; border: 3px solid rgba(99,102,241,.18); border-top-color: #5b55e7; border-radius: 50%; animation: preloader-spin 800ms linear infinite; }
+      html.dark .preloader-spinner { border-color: rgba(165,180,252,.2); border-top-color: #a5b4fc; }
+      .preloader-progress { width: min(250px, 68vw); display: grid; gap: 8px; }
+      .preloader-progress-label { display: flex; align-items: center; justify-content: space-between; font: 600 12px/1.4 "Cairo", system-ui, sans-serif; color: #707b94; }
+      html.dark .preloader-progress-label { color: #aab4ce; }
+      .preloader-track { height: 6px; overflow: hidden; border-radius: 999px; background: rgba(99,102,241,.14); }
+      html.dark .preloader-track { background: rgba(165,180,252,.16); }
+      .preloader-track-fill { display: block; width: 1%; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#6366f1,#4f46e5 58%,#06b6d4); transition: width 180ms ease-out; }
+      .preloader-en { display: none; }
+      html[lang="en"] .preloader-ar { display: none; }
+      html[lang="en"] .preloader-en { display: inline; }
+      @keyframes preloader-logo-in { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: scale(1); } }
+      @keyframes preloader-logo-breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+      @keyframes preloader-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { #site-preloader, .preloader-logo, .preloader-spinner { animation: none; transition: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="site-preloader" role="status" aria-live="polite">
+      <div class="preloader-content">
+        <div class="preloader-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            <path d="m9 9.5 2 2 4-4" />
+          </svg>
+        </div>
+        <h1 class="preloader-name"><span class="preloader-ar">امتحنّي</span><span class="preloader-en">Emtahenny</span></h1>
+        <div class="preloader-spinner" aria-hidden="true"></div>
+        <p class="preloader-message"><span class="preloader-ar">جاري تجهيز المكتبة...</span><span class="preloader-en">Preparing your learning library...</span></p>
+        <div class="preloader-progress">
+          <div class="preloader-progress-label"><span><span class="preloader-ar">نسبة التحميل</span><span class="preloader-en">Loading</span></span><span id="preloader-percent">1%</span></div>
+          <div id="preloader-bar" class="preloader-track" role="progressbar" aria-label="Loading progress" aria-valuemin="1" aria-valuemax="100" aria-valuenow="1"><span id="preloader-fill" class="preloader-track-fill"></span></div>
+        </div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script>
+      (function () {
+        var splash = document.getElementById('site-preloader');
+        if (!splash) return;
+        var removed = false;
+        var progress = 1;
+        var percent = document.getElementById('preloader-percent');
+        var fill = document.getElementById('preloader-fill');
+        var bar = document.getElementById('preloader-bar');
+        var setProgress = function (value) {
+          progress = value;
+          if (percent) percent.textContent = value + '%';
+          if (fill) fill.style.width = value + '%';
+          if (bar) bar.setAttribute('aria-valuenow', String(value));
+        };
+        var progressTimer = window.setInterval(function () {
+          if (progress < 94) setProgress(Math.min(94, progress + Math.max(1, Math.ceil((94 - progress) * 0.055))));
+        }, 160);
+        var removeSplash = function () {
+          if (removed) return;
+          removed = true;
+          window.clearInterval(progressTimer);
+          setProgress(100);
+          splash.classList.add('is-leaving');
+          window.setTimeout(function () { splash.remove(); }, 370);
+        };
+        window.addEventListener('load', removeSplash, { once: true });
+        window.setTimeout(removeSplash, 14600);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
