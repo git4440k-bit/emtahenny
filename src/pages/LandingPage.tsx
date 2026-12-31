@@ -70,7 +70,7 @@ export const LandingPage: React.FC = () => {
     user?.role === 'admin' ? '/admin' : user?.role === 'teacher' ? '/teacher' : '/student';
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--bg-canvas)' }}>
+    <div className="landing-page min-h-screen flex flex-col" style={{ backgroundColor: 'var(--bg-canvas)' }}>
       {/* Quiet Header */}
       <header
         className="sticky top-0 z-30 border-b backdrop-blur-sm"
@@ -238,7 +238,6 @@ export const LandingPage: React.FC = () => {
               <HeroOrbitStage />
             </div>
             </div>
-          </div>
 
         </section>
 

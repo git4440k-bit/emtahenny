@@ -13,14 +13,14 @@ async function main() {
   const app = createApiApp(db);
   const isProd = process.env.NODE_ENV === 'production';
 
-  if (!isProd) {
+  if (!isProd && !process.env.API_ONLY) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
     app.use(vite.middlewares);
-  } else {
+  } else if (isProd) {
     const distClient = path.resolve(process.cwd(), 'dist', 'client');
     app.use(express.static(distClient));
     app.get('/{*path}', (_req, res) => {
