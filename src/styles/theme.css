@@ -502,7 +502,7 @@
   --text-muted: #96a5b7;
   --primary: #7c6ff0;
   --primary-hover: #9186f5;
-  --primary-fg: #ffffff;
+  --primary-fg: #09090b;
   --selection-bg: rgba(255,255,255,.09);
   --accent-blue: #7c6ff0;
   --accent-cyan: #22d3ee;
@@ -519,7 +519,7 @@
   --border-strong: #aabacc;
   --text-primary: #101827;
   --text-secondary: #405268;
-  --text-muted: #687b92;
+  --text-muted: #52677d;
   --primary: #4f46e5;
   --primary-hover: #4338ca;
   --primary-fg: #ffffff;

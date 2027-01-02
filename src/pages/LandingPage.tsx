@@ -52,6 +52,7 @@ export const LandingPage: React.FC = () => {
   const [previewQuestion, setPreviewQuestion] = useState(0);
   const [overviewAnnouncement, setOverviewAnnouncement] = useState('');
   const [featureAnnouncement, setFeatureAnnouncement] = useState('');
+  const [filterAnnouncement, setFilterAnnouncement] = useState('');
   const [selectedStage, setSelectedStage] = useState('all');
   const featureTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -88,6 +89,23 @@ export const LandingPage: React.FC = () => {
   const visibleSubjects = selectedStage === 'all'
     ? overview?.subjects ?? []
     : (overview?.subjects ?? []).filter((subject) => subject.grade_level.startsWith(selectedStage));
+
+  const selectStage = (stage: string) => {
+    const nextSubjects = stage === 'all'
+      ? overview?.subjects ?? []
+      : (overview?.subjects ?? []).filter((subject) => subject.grade_level.startsWith(stage));
+    const stageLabel = stage === 'all'
+      ? (lang === 'ar' ? 'كل المراحل' : 'All stages')
+      : lang === 'ar'
+        ? stage
+        : `Grade ${stageOptions.indexOf(stage) + 9}`;
+    setSelectedStage(stage);
+    setFilterAnnouncement(
+      lang === 'ar'
+        ? `${stageLabel}: ${nextSubjects.length} مادة`
+        : `${stageLabel}: ${nextSubjects.length} subjects`,
+    );
+  };
 
   const featureLabels = [
     lang === 'ar' ? 'إتقان الدروس' : 'Lesson mastery',
@@ -375,7 +393,7 @@ export const LandingPage: React.FC = () => {
                         key={stage}
                         type="button"
                         aria-pressed={selectedStage === stage}
-                        onClick={() => setSelectedStage(stage)}
+                        onClick={() => selectStage(stage)}
                         className="rounded-lg border px-3.5 py-2.5 text-xs font-semibold cursor-pointer transition-colors"
                         style={{
                           backgroundColor: selectedStage === stage ? 'var(--primary)' : 'var(--bg-surface)',
@@ -398,7 +416,7 @@ export const LandingPage: React.FC = () => {
                     {lang === 'ar' ? 'لا توجد مواد في هذه المرحلة حالياً.' : 'No subjects are available for this stage yet.'}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" aria-live="polite">
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     {visibleSubjects.map((subject) => (
                       <a
                         key={subject.id}
@@ -622,6 +640,7 @@ export const LandingPage: React.FC = () => {
 
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{overviewAnnouncement}</div>
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{featureAnnouncement}</div>
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{filterAnnouncement}</div>
       <Footer />
     </div>
   );
