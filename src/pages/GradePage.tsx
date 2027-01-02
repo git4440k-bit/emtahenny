@@ -185,7 +185,7 @@ export const GradePage: React.FC<{ grade: number }> = ({ grade }) => {
               {lang === 'ar' ? 'المكتبة الدراسية · مصر' : 'Egyptian secondary library'}
             </div>
             <h1 className="mt-5 text-3xl sm:text-5xl font-extrabold tracking-tight" style={{ color: 'var(--text-primary)' }}>{gradeLabel}</h1>
-            <p className="mt-3 text-sm sm:text-base leading-7" style={{ color: 'var(--text-secondary)' }}>
+            <p className="mt-3 text-sm sm:text-base leading-7" style={{ color: 'var(--text-secondary)', paddingTop: '7px' }}>
               {lang === 'ar' ? 'كل المواد والدروس مرتبة في مكان واحد. اختر مادة للبدء في المراجعة والتدريب.' : 'Browse every subject and lesson for this grade, organized in one place.'}
             </p>
             <div className="mt-6 flex flex-wrap gap-2.5 text-xs font-semibold">

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -50,21 +50,73 @@ export const LandingPage: React.FC = () => {
   const [overview, setOverview] = useState<PublicOverview | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [previewQuestion, setPreviewQuestion] = useState(0);
+  const [overviewAnnouncement, setOverviewAnnouncement] = useState('');
+  const [featureAnnouncement, setFeatureAnnouncement] = useState('');
+  const [selectedStage, setSelectedStage] = useState('all');
+  const featureTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
   useEffect(() => {
+    setOverviewAnnouncement(lang === 'ar' ? 'جاري تحميل بيانات المواد والإحصاءات.' : 'Loading subjects and platform statistics.');
     apiFetch<PublicOverview>('/api/public/overview')
-      .then(setOverview)
-      .catch(() => setLoadError(true));
-  }, []);
+      .then((data) => {
+        setOverview(data);
+        setOverviewAnnouncement(
+          lang === 'ar'
+            ? `تم تحميل ${data.stats.subjects_count} مادة و${data.stats.questions_count} سؤال و${data.stats.exams_count} امتحان.`
+            : `Loaded ${data.stats.subjects_count} subjects, ${data.stats.questions_count} questions, and ${data.stats.exams_count} exams.`,
+        );
+      })
+      .catch(() => {
+        setLoadError(true);
+        setOverviewAnnouncement(lang === 'ar' ? 'تعذر تحميل بيانات المواد. خيارات الدعم متاحة.' : 'Subjects could not be loaded. Support options are available.');
+      });
+  }, [lang]);
 
 
   const stageOptions = ['all', 'الصف الأول الثانوي', 'الصف الثاني الثانوي', 'الصف الثالث الثانوي'];
   const stageSummaries = stageOptions.slice(1).map((stage, index) => {
-    const subjects = (overview?.subjects ?? []).filter((subject) => subject.grade_level.startsWith(stage));
-    return { stage, index: index + 1, subjects: subjects.length, lessons: subjects.reduce((sum, subject) => sum + subject.lesson_count, 0) };
+    const subjects = overview?.subjects.filter((subject) => subject.grade_level.startsWith(stage));
+    return {
+      stage,
+      index: index + 1,
+      subjects: subjects?.length ?? null,
+      lessons: subjects?.reduce((sum, subject) => sum + subject.lesson_count, 0) ?? null,
+    };
   });
+  const visibleSubjects = selectedStage === 'all'
+    ? overview?.subjects ?? []
+    : (overview?.subjects ?? []).filter((subject) => subject.grade_level.startsWith(selectedStage));
+
+  const featureLabels = [
+    lang === 'ar' ? 'إتقان الدروس' : 'Lesson mastery',
+    lang === 'ar' ? 'وقت منظم' : 'Focused timing',
+    lang === 'ar' ? 'تحليل الأداء' : 'Performance insights',
+  ];
+  const featureTitles = [
+    lang === 'ar' ? 'التقدم يبدأ من درس واحد' : 'Progress starts with one lesson',
+    lang === 'ar' ? 'وقت الامتحان تحت السيطرة' : 'Your exam time stays in control',
+    lang === 'ar' ? 'مراجعة أذكى بعد كل محاولة' : 'A smarter review after every attempt',
+  ];
+
+  const selectFeature = (index: number, moveFocus = false) => {
+    setPreviewQuestion(index);
+    setFeatureAnnouncement(`${featureLabels[index]} — ${featureTitles[index]}`);
+    if (moveFocus) featureTabRefs.current[index]?.focus();
+  };
+
+  const handleFeatureKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex = index;
+    if (event.key === 'ArrowRight') nextIndex = dir === 'rtl' ? index - 1 : index + 1;
+    if (event.key === 'ArrowLeft') nextIndex = dir === 'rtl' ? index + 1 : index - 1;
+    if (event.key === 'Home') nextIndex = 0;
+    if (event.key === 'End') nextIndex = featureLabels.length - 1;
+    if (nextIndex === index || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    nextIndex = (nextIndex + featureLabels.length) % featureLabels.length;
+    selectFeature(nextIndex, true);
+  };
 
   const dashboardRoute =
     user?.role === 'admin' ? '/admin' : user?.role === 'teacher' ? '/teacher' : '/student';
@@ -127,7 +179,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         {/* Hero Split */}
         <section className="hero-section relative isolate max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-14 lg:pt-20 lg:pb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -159,7 +211,7 @@ export const LandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate(user ? dashboardRoute : '/register')}
-                  className="h-11 px-6 rounded-xl text-sm font-semibold flex items-center gap-2 cursor-pointer transition-opacity hover:opacity-90"
+                  className="hero-cta-primary h-11 px-6 rounded-xl text-sm font-semibold flex items-center gap-2 cursor-pointer transition-all"
                   style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }}
                 >
                   <span>{user ? t('dashboard') : t('heroPrimaryCta')}</span>
@@ -170,7 +222,7 @@ export const LandingPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate('/login')}
-                    className="h-11 px-5 rounded-xl border text-sm font-semibold cursor-pointer transition-colors hover:opacity-90"
+                    className="hero-cta-secondary h-11 px-5 rounded-xl border text-sm font-semibold cursor-pointer transition-all"
                     style={{
                       backgroundColor: 'var(--bg-surface)',
                       borderColor: 'var(--border-subtle)',
@@ -184,7 +236,7 @@ export const LandingPage: React.FC = () => {
                   href={whatsappUrl(supportContact.phone)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-11 px-5 rounded-xl border text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-opacity hover:opacity-90"
+                  className="hero-cta-secondary h-11 px-5 rounded-xl border text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-all"
                   style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
                 >
                   <MessageCircle className="w-4 h-4" />
@@ -193,7 +245,7 @@ export const LandingPage: React.FC = () => {
               </div>
 
               {/* Real Stats Strip */}
-              {overview?.stats && (
+              {overview?.stats ? (
                 <div
                   className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t"
                   style={{ borderColor: 'var(--border-subtle)' }}
@@ -231,7 +283,11 @@ export const LandingPage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-              )}
+              ) : !loadError ? (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t hero-stats-skeleton" aria-hidden="true" style={{ borderColor: 'var(--border-subtle)' }}>
+                  {[0, 1, 2, 3].map((item) => <div key={item} className="h-10 rounded-lg" />)}
+                </div>
+              ) : null}
             </div>
 
             <div className="lg:col-span-6 animate-enter-delay-1">
@@ -259,16 +315,30 @@ export const LandingPage: React.FC = () => {
 
             {loadError ? (
               <SupportCard />
+            ) : !overview ? (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4" aria-hidden="true">
+                {[0, 1, 2].map((item) => (
+                  <div key={item} className="grade-entry-skeleton min-h-[250px] rounded-2xl border p-6" style={{ borderColor: 'var(--border-subtle)' }}>
+                    <div className="h-10 w-10 rounded-lg" />
+                    <div className="mt-7 h-7 w-40 rounded-md" />
+                    <div className="mt-3 h-4 w-56 rounded-md" />
+                    <div className="mt-8 h-px" />
+                    <div className="mt-4 h-4 w-32 rounded-md" />
+                  </div>
+                ))}
+              </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-enter-delay-2">
                 {stageSummaries.map(({ stage, index, subjects, lessons }) => (
-                  <button
+                  <a
                     key={stage}
-                    type="button"
-                    onClick={() => navigate(`/grades/${index}`)}
+                    href={`/grades/${index}`}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      navigate(`/grades/${index}`);
+                    }}
                     className={`grade-entry-card grade-entry-card-${index} group relative overflow-hidden rounded-2xl border p-6 sm:p-7 text-start cursor-pointer`}
                     style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
-                    aria-label={`${stage} — ${subjects} ${lang === 'ar' ? 'مادة' : 'subjects'}`}
                   >
                     <div className="relative z-10 flex items-start justify-between gap-4">
                       <div className="grade-entry-icon"><GraduationCap className="w-6 h-6" strokeWidth={1.8} /></div>
@@ -283,8 +353,88 @@ export const LandingPage: React.FC = () => {
                       </div>
                       <span className="grade-entry-arrow"><ArrowIcon className="w-4 h-4" /></span>
                     </div>
-                  </button>
+                  </a>
                 ))}
+              </div>
+            )}
+
+            {!loadError && overview && (
+              <div className="space-y-5 border-t pt-8" style={{ borderColor: 'var(--border-subtle)' }}>
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-bold uppercase tracking-[.16em]" style={{ color: 'var(--primary)' }}>
+                      {lang === 'ar' ? 'دليل المواد' : 'Subject directory'}
+                    </p>
+                    <h3 className="text-xl sm:text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>
+                      {lang === 'ar' ? 'اختر المرحلة ثم تصفح المواد' : 'Choose a stage, then browse subjects'}
+                    </h3>
+                  </div>
+                  <div className="flex flex-wrap gap-2" role="group" aria-label={lang === 'ar' ? 'تصفية المواد حسب المرحلة' : 'Filter subjects by stage'}>
+                    {stageOptions.map((stage) => (
+                      <button
+                        key={stage}
+                        type="button"
+                        aria-pressed={selectedStage === stage}
+                        onClick={() => setSelectedStage(stage)}
+                        className="rounded-lg border px-3.5 py-2.5 text-xs font-semibold cursor-pointer transition-colors"
+                        style={{
+                          backgroundColor: selectedStage === stage ? 'var(--primary)' : 'var(--bg-surface)',
+                          borderColor: selectedStage === stage ? 'var(--primary)' : 'var(--border-subtle)',
+                          color: selectedStage === stage ? 'var(--primary-fg)' : 'var(--text-secondary)',
+                        }}
+                      >
+                        {stage === 'all'
+                          ? (lang === 'ar' ? 'كل المراحل' : 'All stages')
+                          : lang === 'ar'
+                            ? stage
+                            : `Grade ${stageOptions.indexOf(stage) + 9}`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {visibleSubjects.length === 0 ? (
+                  <div className="rounded-2xl border p-8 text-center" style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}>
+                    {lang === 'ar' ? 'لا توجد مواد في هذه المرحلة حالياً.' : 'No subjects are available for this stage yet.'}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" aria-live="polite">
+                    {visibleSubjects.map((subject) => (
+                      <a
+                        key={subject.id}
+                        href={`/subjects/${subject.id}`}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          navigate(`/subjects/${subject.id}`);
+                        }}
+                        className="group rounded-2xl border p-5 sm:p-6 flex flex-col min-h-[250px] cursor-pointer transition-all"
+                        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="w-10 h-10 rounded-xl border flex items-center justify-center" style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)', color: 'var(--primary)' }}>
+                            <BookOpen className="w-5 h-5" strokeWidth={1.7} />
+                          </div>
+                          <span className="rounded-lg border px-2.5 py-1 text-[11px] font-mono-num font-bold" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)', backgroundColor: 'var(--bg-elevated)' }}>
+                            {subject.code}
+                          </span>
+                        </div>
+                        <h4 className="mt-5 text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+                          {lang === 'ar' ? subject.name_ar : subject.name_en}
+                        </h4>
+                        <p className="mt-2 text-sm leading-relaxed line-clamp-2" style={{ color: 'var(--text-muted)' }}>
+                          {lang === 'ar' ? subject.description_ar : subject.description_en}
+                        </p>
+                        <div className="mt-auto pt-5 flex items-center justify-between gap-3 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                            <span>{subject.lesson_count} {lang === 'ar' ? 'درس' : 'lessons'}</span>
+                            <span>{subject.exam_count} {lang === 'ar' ? 'امتحان' : 'exams'}</span>
+                          </div>
+                          <span className="shrink-0" style={{ color: 'var(--primary)' }}><ArrowIcon className="w-4 h-4" /></span>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -391,11 +541,36 @@ export const LandingPage: React.FC = () => {
                 <h2 className="text-2xl sm:text-3xl font-bold" style={{ color: 'var(--text-primary)' }}>{lang === 'ar' ? 'اعرف مستواك… وحدد خطوتك القادمة' : 'Know where you stand and what comes next'}</h2>
                 <p className="text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-muted)' }}>{lang === 'ar' ? 'كل محاولة تتحول إلى صورة واضحة عن تقدمك، وقتك، والدروس التي تستحق تركيزك.' : 'Every attempt becomes a clear picture of your progress, timing, and next lessons to review.'}</p>
               </div>
-              <div className="flex flex-wrap gap-2" aria-label={lang === 'ar' ? 'مزايا المنصة' : 'Platform features'}>
-                {[lang === 'ar' ? 'إتقان الدروس' : 'Lesson mastery', lang === 'ar' ? 'وقت منظم' : 'Focused timing', lang === 'ar' ? 'تحليل الأداء' : 'Performance insights'].map((label, index) => <button key={label} type="button" onClick={() => setPreviewQuestion(index)} aria-pressed={previewQuestion === index} className="feature-tab rounded-lg border px-3.5 py-2.5 text-xs font-semibold cursor-pointer" style={{ backgroundColor: previewQuestion === index ? 'var(--primary)' : 'var(--bg-surface)', borderColor: previewQuestion === index ? 'var(--primary)' : 'var(--border-subtle)', color: previewQuestion === index ? 'var(--primary-fg)' : 'var(--text-secondary)' }}>{label}</button>)}
+              <div className="flex flex-wrap gap-2" role="tablist" aria-label={lang === 'ar' ? 'مزايا المنصة' : 'Platform features'}>
+                {featureLabels.map((label, index) => (
+                  <button
+                    key={label}
+                    ref={(element) => { featureTabRefs.current[index] = element; }}
+                    id={`feature-tab-${index}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={previewQuestion === index}
+                    aria-controls="feature-panel"
+                    tabIndex={previewQuestion === index ? 0 : -1}
+                    onClick={() => selectFeature(index)}
+                    onKeyDown={(event) => handleFeatureKeyDown(event, index)}
+                    className="feature-tab rounded-lg border px-3.5 py-2.5 text-xs font-semibold cursor-pointer"
+                    style={{ backgroundColor: previewQuestion === index ? 'var(--primary)' : 'var(--bg-surface)', borderColor: previewQuestion === index ? 'var(--primary)' : 'var(--border-subtle)', color: previewQuestion === index ? 'var(--primary-fg)' : 'var(--text-secondary)' }}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
             </div>
-            <div key={previewQuestion} className="feature-slide insight-panel relative overflow-hidden rounded-2xl border p-5 sm:p-8 lg:p-10 grid lg:grid-cols-2 gap-8 items-center" style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}>
+            <div
+              key={previewQuestion}
+              id="feature-panel"
+              role="tabpanel"
+              aria-labelledby={`feature-tab-${previewQuestion}`}
+              tabIndex={0}
+              className="feature-slide insight-panel relative overflow-hidden rounded-2xl border p-5 sm:p-8 lg:p-10 grid lg:grid-cols-2 gap-8 items-center"
+              style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+            >
               <div className="space-y-4 relative z-10">
                 <div className="inline-flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--text-muted)' }}><span className="insight-dot" />{lang === 'ar' ? 'ملخصك الدراسي' : 'Your study overview'}</div>
                 <h3 className="text-xl sm:text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>{[
@@ -421,7 +596,7 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* Animated contact card */}
-        <section className="border-t py-14 sm:py-16" style={{ borderColor: 'var(--border-subtle)' }}>
+        <section id="support" className="border-t py-14 sm:py-16" style={{ borderColor: 'var(--border-subtle)' }}>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="contact-glow contact-band relative overflow-hidden rounded-2xl border p-6 sm:p-9 flex flex-col md:flex-row md:items-center justify-between gap-6" style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}>
               <div className="space-y-2">
@@ -445,6 +620,8 @@ export const LandingPage: React.FC = () => {
         </section>
       </main>
 
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{overviewAnnouncement}</div>
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{featureAnnouncement}</div>
       <Footer />
     </div>
   );

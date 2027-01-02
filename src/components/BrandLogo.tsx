@@ -7,18 +7,22 @@ export const BrandLogo: React.FC<{ onClick?: () => void; compact?: boolean }> = 
 }) => {
   const { t } = useApp();
   return (
-    <button
-      type="button"
-      onClick={onClick}
+    <a
+      href="/"
+      onClick={(event) => {
+        if (!onClick) return;
+        event.preventDefault();
+        onClick();
+      }}
       className="brand-logo flex items-center gap-2.5 text-start focus:outline-none cursor-pointer group"
       aria-label={`${t('brand')} ${t('brandSub')}`}
     >
       <span
         className="brand-logo-symbol w-10 h-10 rounded-xl flex items-center justify-center border transition-colors"
         style={{
-          background: 'linear-gradient(145deg, #6366f1 0%, #4f46e5 55%, #0891b2 100%)',
-          color: '#fff',
-          borderColor: 'rgba(165,180,252,.55)',
+          background: '#ffffff',
+          color: '#0f172a',
+          borderColor: 'rgba(255,255,255,.85)',
         }}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -36,6 +40,6 @@ export const BrandLogo: React.FC<{ onClick?: () => void; compact?: boolean }> = 
           </span>
         )}
       </span>
-    </button>
+    </a>
   );
 };

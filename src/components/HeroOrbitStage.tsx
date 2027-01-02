@@ -9,7 +9,6 @@ export const HeroOrbitStage: React.FC = () => {
   return (
     <section
       className="hero-orbit-stage hero-dashboard-preview relative overflow-hidden rounded-2xl border"
-      aria-label={isArabic ? 'معاينة لوحة الامتحان والتقدم' : 'Exam and progress dashboard preview'}
       dir={dir}
     >
       <div className="hero-preview-orbit" aria-hidden="true" />
@@ -54,7 +53,7 @@ export const HeroOrbitStage: React.FC = () => {
         </p>
         <div className="mt-4 text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>I = V / R</div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2.5" aria-label={isArabic ? 'معاينة الاختيارات' : 'Answer choices preview'}>
+        <div className="mt-4 grid grid-cols-2 gap-2.5" role="group" aria-label={isArabic ? 'معاينة الاختيارات' : 'Answer choices preview'}>
           <div className="hero-preview-answer hero-preview-answer-correct flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold">
             <Check className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
             <span>{isArabic ? '2 أمبير' : '2 amperes'}</span>

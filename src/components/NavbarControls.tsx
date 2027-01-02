@@ -16,7 +16,7 @@ export const NavbarControls: React.FC = () => {
           borderColor: 'var(--border-subtle)',
           color: 'var(--text-secondary)',
         }}
-        aria-label="Toggle Language"
+        aria-label={lang === 'ar' ? 'التبديل إلى الإنجليزية' : 'Switch to Arabic'}
       >
         <Languages className="w-4 h-4" strokeWidth={1.6} />
         <span>{t('switchLang')}</span>
@@ -31,7 +31,9 @@ export const NavbarControls: React.FC = () => {
           borderColor: 'var(--border-subtle)',
           color: 'var(--text-secondary)',
         }}
-        aria-label="Toggle Theme"
+        aria-label={theme === 'dark'
+          ? (lang === 'ar' ? 'التبديل إلى الوضع الفاتح' : 'Switch to light mode')
+          : (lang === 'ar' ? 'التبديل إلى الوضع الداكن' : 'Switch to dark mode')}
       >
         {theme === 'dark' ? (
           <>

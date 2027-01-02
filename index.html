@@ -69,7 +69,8 @@
     </style>
   </head>
   <body>
-    <div id="site-preloader" role="status" aria-live="polite">
+    <a href="#main-content" class="skip-link">تجاوز إلى المحتوى الرئيسي</a>
+    <div id="site-preloader" aria-busy="true">
       <div class="preloader-content">
         <div class="preloader-logo" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -77,12 +78,12 @@
             <path d="m9 9.5 2 2 4-4" />
           </svg>
         </div>
-        <h1 class="preloader-name"><span class="preloader-ar">امتحنّي</span><span class="preloader-en">Emtahenny</span></h1>
+        <p class="preloader-name"><span class="preloader-ar">امتحنّي</span><span class="preloader-en">Emtahenny</span></p>
         <div class="preloader-spinner" aria-hidden="true"></div>
         <p class="preloader-message"><span class="preloader-ar">جاري تجهيز المكتبة...</span><span class="preloader-en">Preparing your learning library...</span></p>
         <div class="preloader-progress">
           <div class="preloader-progress-label"><span><span class="preloader-ar">نسبة التحميل</span><span class="preloader-en">Loading</span></span><span id="preloader-percent">1%</span></div>
-          <div id="preloader-bar" class="preloader-track" role="progressbar" aria-label="Loading progress" aria-valuemin="1" aria-valuemax="100" aria-valuenow="1"><span id="preloader-fill" class="preloader-track-fill"></span></div>
+          <div id="preloader-bar" class="preloader-track" role="progressbar" aria-label="نسبة التحميل" aria-valuemin="1" aria-valuemax="100" aria-valuenow="1"><span id="preloader-fill" class="preloader-track-fill"></span></div>
         </div>
       </div>
     </div>
@@ -109,6 +110,7 @@
           if (removed) return;
           removed = true;
           window.clearInterval(progressTimer);
+          splash.setAttribute('aria-busy', 'false');
           setProgress(100);
           splash.classList.add('is-leaving');
           window.setTimeout(function () { splash.remove(); }, 370);
